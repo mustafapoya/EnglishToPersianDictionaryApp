@@ -11,13 +11,11 @@ Everything to set or answer in Google Play Console for **English-Persian Diction
 | **Support email** | `contact@golbarg.net` |
 | **Website** | `https://golbarg.net` |
 | **Target audience** | 13+ |
-| **Ads** | Google AdMob, account `pub-8976959600358837` — **switched off in the current build**, see [§5](#5-ads--monetization) |
+| **Ads** | Google AdMob, account `pub-8976959600358837` — **on, with the real ad units**, see [§5](#5-ads--monetization) |
 
 **Open items**
-- ⚠️ Ads are off: `AdConfig.ADS_ENABLED = false`, `USE_TEST_ADS = true`. Decide whether 2.0 ships with ads. If yes, set `true` / `false`. If no, answer *Contains ads: No* and declare no AdMob data in §6.
 - ⚠️ Publish [003](003-privacy-policy.md) at `https://golbarg.net/eng_to_per_dictionary/privacy_policy/` before the release: the app's Settings → Privacy policy row opens that page.
-- ⚠️ Confirm in AdMob that all six unit IDs in `AdConfig.Placement` belong to the app `~3318589324`.
-- ⚠️ Create and publish a GDPR message in AdMob → Privacy & messaging (until then UMP shows no form and EEA/UK users get limited ads).
+- ⚠️ Create and publish a GDPR message in AdMob → Privacy & messaging for the app `~3318589324` (until then UMP shows no form, Logcat says `Consent info update failed: Publisher misconfiguration`, and EEA/UK users may see few or no ads).
 - ⚠️ Publish `google.com, pub-8976959600358837, DIRECT, f08c47fec0942fa0` in `https://golbarg.net/app-ads.txt`.
 - ⚠️ Backup: `allowBackup="true"` with empty rules. The 33 MB dictionary copy exceeds Auto Backup's 25 MB limit, so backups are likely skipped, saved words included (they live in that database). Decide whether to keep backup, and if so move saved words out of `eng_per.db` or exclude it.
 - ⚠️ `android:usesCleartextTraffic="true"` is a leftover; the app makes no HTTP requests of its own, so it can go.
@@ -39,13 +37,13 @@ English-Persian Dictionary is a two-way, fully offline dictionary for Dari and F
 | **Accounts** | None. No sign-in and no personal data |
 | **Notifications & widgets** | One local daily reminder (off by default), scheduled with `AlarmManager` (`ReminderScheduler`) and re-scheduled after reboot, app update and clock changes; asks for `POST_NOTIFICATIONS` on Android 13+ when turned on. No widget |
 | **Play libraries** | In-app review (`util/InAppReview`): after a good flashcard session (≥ 5 cards, ≥ 70 % known first try), once 3 sessions on 3 different days are done and the app was installed ≥ 3 days ago; at most every 90 days, never right after an interstitial |
-| **Monetization** | Free. Google AdMob ads (banners, native, interstitial, rewarded 24 h ad-free pass) when switched on in `AdConfig`; content capped at PG; consent through Google's UMP SDK |
+| **Monetization** | Free. Google AdMob ads (banners, native, interstitial, rewarded 24 h ad-free pass), controlled in `AdConfig`; content capped at PG; consent through Google's UMP SDK |
 | **Languages** | UI in English and Persian (right to left), following the phone or chosen in Settings → App language (also Android 13+ per-app language settings via `locales_config`). Light and dark themes. Persian copy stays neutral between Dari and Farsi |
 
 ### Features
 
 - **First launch:** a splash screen prepares the offline dictionary, then a three-page intro (translate both ways; listen and save; learn every day), replayable from Settings.
-- **Home:** greeting and search prompt, word of the day, daily goal with progress and streak, quick tools (English, Persian, Quiz, Random), mini stats, an **Explore words** list with shuffle.
+- **Home:** greeting and search prompt, word of the day, daily goal with progress and streak, quick tools (English, Persian, Quiz, Random), saved and learned counts, **Explore words** as swipeable cards with shuffle, recent searches.
 - **Dictionary:**
   - One screen for **English → Persian** and **Persian → English**, with a swap button.
   - Results as you type: starts with, contains or exact match. It offers to switch direction when you type in the other script.
@@ -82,7 +80,7 @@ English-Persian Dictionary is a two-way, fully offline dictionary for Dari and F
 | **Website** | `https://golbarg.net` | Same as the About screen |
 | **Privacy policy URL** | `https://golbarg.net/eng_to_per_dictionary/privacy_policy/` | Text from [003](003-privacy-policy.md) |
 | **Account deletion URL** | Not applicable | The app has no accounts |
-| **Contains ads** | Yes, if 2.0 ships with ads (see Open items) | Banner, native, interstitial and rewarded |
+| **Contains ads** | Yes | Banner, native, interstitial and rewarded |
 | **In-app purchases** | No | The 24-hour ad-free pass is earned with a rewarded video, not bought |
 | **Price** | Free | |
 
@@ -105,12 +103,15 @@ English-Persian Dictionary is a two-way, fully offline dictionary for Dari and F
 | Asset | Size | Notes |
 | --- | --- | --- |
 | App icon | 512 × 512 PNG | |
-| Feature graphic | 1024 × 500 | Text in [002](002-store-listing.md) |
-| Phone screenshots | 1080 × 2400 (9:16 to 9:20) | Storyboard below; captions in [002](002-store-listing.md) |
+| Feature graphic | 1024 × 500 PNG | ✅ `play/feature-graphic.png`; text in [002](002-store-listing.md) |
+| Phone screenshots | 1080 × 1920 PNG, 8 per language | ✅ `play/01-home.png` to `play/08-quiz.png`; storyboard below, captions in [002](002-store-listing.md) |
+| Plain app screenshots | 1080 × 2400 PNG, 15 per language | Without frame or caption, for other uses |
+
+The files are in `docs/screenshots/en` and `docs/screenshots/fa`; upload the ones in each `play` folder. None has transparency, which Play doesn't accept.
 
 ### Screenshot storyboard
 
-Take the English set with the app in English and the Persian set with the app in Persian.
+Take the English set with the app in English and the Persian set with the app in Persian, both in the light theme and with example data.
 
 | # | Screen | What to show | Caption |
 | --- | --- | --- | --- |
@@ -118,18 +119,20 @@ Take the English set with the app in English and the Persian set with the app in
 | 2 | Dictionary | English → Persian results while typing | 002 caption 2 |
 | 3 | Word detail sheet | Meanings and the pronounce button | 002 caption 3 |
 | 4 | Dictionary | Persian → English | 002 caption 4 |
-| 5 | Flashcards | A card mid-swipe with Again / Know it | 002 caption 5 |
+| 5 | Flashcards | The question card and its answer card | 002 caption 5 |
 | 6 | Lookup sheet | Over a browser or ebook page | 002 caption 6 |
 | 7 | Saved words | The saved list | 002 caption 7 |
-| 8 | Dark theme | Home or dictionary in dark | 002 caption 8 |
+| 8 | Quiz | A question answered correctly | 002 caption 8 |
 
-Take screenshots with `AdConfig.ADS_ENABLED = false` so no ad appears.
+Before taking new screenshots, set `AdConfig.ADS_ENABLED = false` so no ad appears, and set it back to `true` afterwards.
 
 ---
 
 ## 5. Ads & monetization
 
-Ads are controlled from `ads/AdConfig` (standard ads package, see `docs/ads` in the MobileApps workspace). **The current build has them off** (`ADS_ENABLED = false`). Content is capped at PG.
+Ads are controlled from `ads/AdConfig` (standard ads package, see `docs/ads` in the MobileApps workspace). **They are on with the real units** (`ADS_ENABLED = true`, `USE_TEST_ADS = false`). Content is capped at PG.
+
+An emulator always gets ads labelled *Test ad*. Before running this build on a real phone, add the phone as a test device in AdMob or set `USE_TEST_ADS = true`: never tap your own live ads.
 
 | Placement | Format | Where | Rule |
 | --- | --- | --- | --- |
@@ -145,10 +148,21 @@ Ads are controlled from `ads/AdConfig` (standard ads package, see `docs/ads` in 
 | Item | Status |
 | --- | --- |
 | App ID `ca-app-pub-8976959600358837~3318589324` | ✅ in `AndroidManifest.xml` |
-| Six ad units | ✅ in `AdConfig`; ⚠️ confirm they belong to this app |
+| Six ad units | ✅ in `AdConfig`, all matching the AdMob console (names below) |
 | GDPR message | ⚠️ create and publish |
 | `app-ads.txt` | ⚠️ publish |
 | Store listing linked in AdMob | After the release |
+
+| Placement | AdMob unit | Unit ID ends in | Checked on the emulator |
+| --- | --- | --- | --- |
+| `DICTIONARY_BANNER` | `banner_dictionary` | `/6320606502` | ✅ loads |
+| `SAVED_BANNER` | `banner_saved` | `/8005096953` | ✅ loads |
+| `HOME_NATIVE` | `native_home` | `/2081978595` | ✅ loads |
+| `FLASHCARD_NATIVE` | `native_flashcard` | `/1259851510` | ✅ loads |
+| `SESSION_END_INTERSTITIAL` | `interstitial_session` | `/7405709033` | ✅ loads |
+| `AD_FREE_REWARDED` | `rewarded_ad_free` | `/8946769846` | Not checked yet |
+
+The AdMob units `banner about`, `banner bookmarks`, `banner home` and `banner persian` aren't used by this version.
 
 ---
 
@@ -158,14 +172,12 @@ Ads are controlled from `ads/AdConfig` (standard ads package, see `docs/ads` in 
 All features are available without special access.
 
 ### Ads
-Contains ads: Yes if 2.0 ships with ads (see Open items), otherwise No.
+Contains ads: Yes.
 
 ### Advertising ID
-Yes when ads are on. It is used for Advertising or marketing (Mobile Ads SDK; the manifest declares `com.google.android.gms.permission.AD_ID`).
+Yes. It is used for Advertising or marketing (Mobile Ads SDK; the manifest declares `com.google.android.gms.permission.AD_ID`).
 
 ### Data safety
-
-With ads on:
 
 | Question / data type | Answer | Purpose | Optional? |
 | --- | --- | --- | --- |
@@ -178,7 +190,7 @@ With ads on:
 | Diagnostics | Collected | Analytics | No |
 | Audio, personal info, contacts, photos, files, financial info | Not collected | Voice search hands off to the phone's speech recognizer through an intent; the app only receives text | |
 
-With ads off: *No data collected or shared*. Check the rows against [Google's AdMob Data safety guidance](https://support.google.com/admob/answer/11128406) when you fill in the form.
+Check the rows against [Google's AdMob Data safety guidance](https://support.google.com/admob/answer/11128406) when you fill in the form.
 
 ### Permissions
 
@@ -206,7 +218,8 @@ The app name and listing describe the app generically ("English-Persian Dictiona
 
 - [ ] `versionCode` raised and `versionName` set in `app/build.gradle`; header of this file updated
 - [ ] Release notes written in every language in [002](002-store-listing.md)
-- [ ] Ads: `AdConfig.ADS_ENABLED` / `USE_TEST_ADS` set for release; Logcat shows `Ads: on, REAL units` (or `Ads: off`). Never tap your own live ads
+- [ ] Ads: `ADS_ENABLED = true` and `USE_TEST_ADS = false` in `AdConfig`; Logcat shows `Ads: on, REAL units`. Never tap your own live ads
+- [ ] "No ads for 24 hours" video checked with a test ad
 - [ ] [003](003-privacy-policy.md) still matches the app; if it changed, **Last updated** set and the web page republished
 - [ ] Data safety and permissions in §6 still match the merged release manifest and the ads decision
 - [ ] Screenshots and captions still match the app; every screen checked in English and Persian (right to left), light and dark, at a larger font size

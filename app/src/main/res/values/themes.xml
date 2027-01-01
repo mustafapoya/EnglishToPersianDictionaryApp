@@ -48,6 +48,8 @@
 
     <style name="AppModalBottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="android:background">@android:color/transparent</item>
+        <!-- The sheet's own colour shows behind the navigation bar: match the content above it -->
+        <item name="backgroundTint">?attr/appCardBackground</item>
     </style>
 
     <!-- Launcher theme: brand-colored window so there is no white flash before the splash layout -->

@@ -102,11 +102,22 @@ Download English-Persian Dictionary and keep every word you need in your pocket,
 5. Flashcards that remember for you
 6. Look up words in any app
 7. Keep the words you want to learn
-8. Comfortable in light and dark
+8. Test yourself with quick quizzes
+
+### Lines under the captions
+1. Word of the day, daily goal and streak
+2. 140,000+ English and 110,000+ Persian entries
+3. American or British accent, at your speed
+4. Look up Persian words in English
+5. Spaced repetition brings each word back in time
+6. Select a word and tap Dictionary
+7. Your own searchable list, ready to practise
+8. Short daily practice makes new words stick
 
 ### Feature graphic text
 ```text
 English ⇄ Persian, fully offline
+Dictionary with pronunciation and smart flashcards
 ```
 
 ---
@@ -200,9 +211,20 @@ The main audience. The copy avoids words that read differently in Dari and Farsi
 5. فلش‌کارت‌هایی که به خاطر می‌سپارند
 6. جستجوی واژه در هر برنامه
 7. واژه‌هایی را که می‌خواهید نگه دارید
-8. راحت در پوستهٔ روشن و تیره
+8. با آزمون‌های کوتاه خودتان را بسنجید
+
+### Lines under the captions
+1. واژه روز، هدف روزانه و روزهای پیاپی
+2. بیش از ۱۴۰ هزار مدخل انگلیسی و ۱۱۰ هزار مدخل فارسی
+3. با لهجهٔ آمریکایی یا بریتانیایی، با سرعت دلخواه
+4. معنی انگلیسی واژه‌های فارسی را پیدا کنید
+5. تکرار فاصله‌دار، هر واژه را سر وقت برمی‌گرداند
+6. واژه را انتخاب کنید و «دیکشنری» را بزنید
+7. فهرستی قابل جستجو و آمادهٔ تمرین
+8. با تمرین روزانه، واژه‌های تازه را به خاطر بسپارید
 
 ### Feature graphic text
 ```text
 انگلیسی ⇄ فارسی، کاملاً آفلاین
+با تلفظ و فلش‌کارت
 ```
