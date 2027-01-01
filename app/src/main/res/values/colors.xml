@@ -22,6 +22,8 @@
     <color name="surface_light">#FFFFFF</color>
     <color name="surface_variant_light">#F1F5F9</color>
     <color name="surface_card_light">#FFFFFF</color>
+    <!-- White to the eye, but not exactly colorSurface: Material tints that colour blue on raised sheets -->
+    <color name="sheet_background">#FFFEFE</color>
     <color name="text_primary_light">#0F172A</color>
     <color name="text_secondary_light">#475569</color>
     <color name="text_tertiary_light">#94A3B8</color>
