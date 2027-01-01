@@ -2,6 +2,8 @@ package net.golbarg.engtoper;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 
@@ -50,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
         AppCompatDelegate.setDefaultNightMode(AppPreferences.getThemeMode(this));
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        matchSystemNavigationBar();
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -116,6 +119,17 @@ public class MainActivity extends AppCompatActivity {
             navHost.setPadding(bars.left, bars.top, bars.right, imeVisible ? imeBottom : 0);
             return windowInsets;
         });
+    }
+
+    /**
+     * The bottom bar extends behind the system navigation, so let it show through: without this,
+     * Android tints 3-button navigation with its own colour and the two no longer match.
+     */
+    private void matchSystemNavigationBar() {
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
     }
 
     private void setupBottomNavigation() {

@@ -1,15 +1,13 @@
 package net.golbarg.engtoper;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewPropertyAnimator;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -32,12 +30,11 @@ import java.util.concurrent.Executors;
 public class SplashScreenActivity extends AppCompatActivity {
 
     // Long enough for the entrance animation to finish before we leave the screen
-    private static final long MIN_SPLASH_DURATION_MS = 1600;
+    private static final long MIN_SPLASH_DURATION_MS = 1300;
 
     private ActivitySplashBinding binding;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ExecutorService executor;
-    private ObjectAnimator pulseAnimator;
     private boolean isNavigated = false;
 
     @Override
@@ -84,57 +81,27 @@ public class SplashScreenActivity extends AppCompatActivity {
         });
     }
 
+    /** The two language tiles slide in from their own sides and meet, then the name follows. */
     private void playEntranceAnimation() {
-        DecelerateInterpolator decelerate = new DecelerateInterpolator(2f);
-
-        binding.splashGlow.animate().alpha(1f).setDuration(900).setInterpolator(decelerate).start();
-
-        binding.splashMark.animate()
-                .alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(650)
-                .setInterpolator(new OvershootInterpolator(1.6f))
-                .withEndAction(this::startPulse)
-                .start();
-
-        animateRing(binding.splashRingInner, 150);
-        animateRing(binding.splashRingOuter, 300);
-
-        slideUpFadeIn(binding.txtAppName, 300);
-        slideUpFadeIn(binding.txtTagline, 420);
-
-        binding.layoutBottomStatus.animate()
-                .alpha(1f).setStartDelay(600).setDuration(400).setInterpolator(decelerate).start();
+        binding.splashGradient.animate().alpha(1f).setDuration(400).start();
+        slideIn(binding.tileEnglish, -56, 0, 0);
+        slideIn(binding.tilePersian, 56, 0, 0);
+        slideIn(binding.txtAppName, 0, 16, 200);
+        slideIn(binding.txtTagline, 0, 16, 280);
+        slideIn(binding.layoutBottomStatus, 0, 0, 500);
     }
 
-    private void animateRing(View ring, long delay) {
-        ring.setScaleX(0.7f);
-        ring.setScaleY(0.7f);
-        ring.animate()
-                .alpha(1f).scaleX(1f).scaleY(1f)
+    /** Fades {@code view} in while it moves to its place from the given offset (in dp). */
+    private void slideIn(View view, int fromX, int fromY, long delay) {
+        float density = getResources().getDisplayMetrics().density;
+        view.setTranslationX(fromX * density);
+        if (fromY != 0) view.setTranslationY(fromY * density);
+        ViewPropertyAnimator animator = view.animate()
+                .alpha(1f).translationX(0f)
                 .setStartDelay(delay)
-                .setDuration(800)
-                .setInterpolator(new DecelerateInterpolator(2f))
-                .start();
-    }
-
-    private void slideUpFadeIn(View view, long delay) {
-        view.setTranslationY(24 * getResources().getDisplayMetrics().density);
-        view.animate()
-                .alpha(1f).translationY(0f)
-                .setStartDelay(delay)
-                .setDuration(500)
-                .setInterpolator(new DecelerateInterpolator(2f))
-                .start();
-    }
-
-    /** Gentle "breathing" of the outer ring while the database finishes loading. */
-    private void startPulse() {
-        if (isFinishing()) return;
-        pulseAnimator = ObjectAnimator.ofFloat(binding.splashRingOuter, View.ALPHA, 1f, 0.35f);
-        pulseAnimator.setDuration(900);
-        pulseAnimator.setRepeatMode(ValueAnimator.REVERSE);
-        pulseAnimator.setRepeatCount(ValueAnimator.INFINITE);
-        pulseAnimator.start();
+                .setDuration(450)
+                .setInterpolator(new DecelerateInterpolator(2f));
+        if (fromY != 0) animator.translationY(0f);
     }
 
     private void navigateNext() {
@@ -152,7 +119,6 @@ public class SplashScreenActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        if (pulseAnimator != null) pulseAnimator.cancel();
         if (executor != null) executor.shutdown();
         super.onDestroy();
     }

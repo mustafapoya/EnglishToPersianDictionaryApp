@@ -21,8 +21,11 @@ import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.PagerSnapHelper;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.gms.ads.nativead.NativeAd;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
 
 import net.golbarg.engtoper.MainActivity;
@@ -32,7 +35,7 @@ import net.golbarg.engtoper.ads.AdManager;
 import net.golbarg.engtoper.ads.CachedNativeAd;
 import net.golbarg.engtoper.ads.NativeAdBinder;
 import net.golbarg.engtoper.databinding.FragmentHomeBinding;
-import net.golbarg.engtoper.databinding.ItemRecentSearchBinding;
+import net.golbarg.engtoper.databinding.ItemRecentChipBinding;
 import net.golbarg.engtoper.databinding.ViewToolBinding;
 import net.golbarg.engtoper.db.StudyRepository;
 import net.golbarg.engtoper.models.PhraseEnglish;
@@ -40,8 +43,6 @@ import net.golbarg.engtoper.models.SearchHistoryItem;
 import net.golbarg.engtoper.ui.DictionaryViewModel;
 import net.golbarg.engtoper.ui.QuizBottomSheetDialog;
 import net.golbarg.engtoper.ui.WordDetailBottomSheet;
-import net.golbarg.engtoper.ui.common.MeaningList;
-import net.golbarg.engtoper.ui.common.PhraseItemBinder;
 import net.golbarg.engtoper.util.AppPreferences;
 import net.golbarg.engtoper.util.LocaleUtil;
 import net.golbarg.engtoper.util.TTSManager;
@@ -57,10 +58,10 @@ import java.util.Set;
 import static net.golbarg.engtoper.ui.DictionaryViewModel.LANG_EN;
 import static net.golbarg.engtoper.ui.DictionaryViewModel.LANG_FA;
 
-/** Home: search entry, daily learning goal, quick tools, word of the day, words to explore, recent searches. */
+/** Home: search entry, word of the day, daily goal, quick tools, words to explore, recent searches. */
 public class HomeFragment extends Fragment {
 
-    private static final int WOD_MAX_MEANINGS = 3;
+    private static final String MEANING_SEPARATOR = "، ";
 
     private FragmentHomeBinding binding;
     private DictionaryViewModel dictionaryViewModel;
@@ -135,7 +136,6 @@ public class HomeFragment extends Fragment {
         boolean english = LANG_EN.equals(lang);
         binding.btnDirection.setText(english ? R.string.home_direction_en : R.string.home_direction_fa);
         binding.textSearchHint.setText(english ? R.string.search_english_hint : R.string.search_persian_hint);
-        binding.textSearchHint.setTextDirection(english ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
     }
 
     @StringRes
@@ -200,9 +200,10 @@ public class HomeFragment extends Fragment {
 
             TextView label = new TextView(requireContext());
             label.setText(day.getDayOfWeek().getDisplayName(TextStyle.NARROW, LocaleUtil.current(requireContext())));
-            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            label.setGravity(Gravity.CENTER);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             label.setTypeface(null, isToday ? Typeface.BOLD : Typeface.NORMAL);
-            label.setTextColor(color(isToday ? androidx.appcompat.R.attr.colorPrimary : R.attr.appTextTertiary));
+            label.setTextColor(color(isToday ? androidx.appcompat.R.attr.colorPrimary : R.attr.appTextSecondary));
             column.addView(label);
 
             FrameLayout circle = new FrameLayout(requireContext());
@@ -222,8 +223,8 @@ public class HomeFragment extends Fragment {
                         color(isToday ? androidx.appcompat.R.attr.colorPrimary : R.attr.appSurfaceVariant)));
                 TextView number = new TextView(requireContext());
                 number.setText(LocaleUtil.number(requireContext(), day.getDayOfMonth()));
-                number.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                number.setTextColor(color(isToday ? androidx.appcompat.R.attr.colorPrimary : R.attr.appTextTertiary));
+                number.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+                number.setTextColor(color(isToday ? androidx.appcompat.R.attr.colorPrimary : R.attr.appTextSecondary));
                 circle.addView(number, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             }
@@ -268,13 +269,11 @@ public class HomeFragment extends Fragment {
         if (word == null) return;
         TranslationParser.Parsed parsed = TranslationParser.parse(word.getToLanguage());
         binding.textWodWord.setText(word.getFromLanguage());
-        binding.textWodSummary.setText(getString(R.string.wod_summary,
-                getString(R.string.flashcard_lang_english), PhraseItemBinder.summary(requireContext(), parsed)));
         renderWodMeanings(parsed);
         renderWodBookmark(word);
 
         binding.btnWodShare.setOnClickListener(v ->
-                UtilController.shareWord(requireContext(), word.getFromLanguage(), parsed.toPlainText("، ")));
+                UtilController.shareWord(requireContext(), word.getFromLanguage(), parsed.toPlainText(MEANING_SEPARATOR)));
 
         binding.btnWodListen.setOnClickListener(v ->
                 TTSManager.getInstance(requireContext()).speak(word.getFromLanguage(), requireContext()));
@@ -282,15 +281,17 @@ public class HomeFragment extends Fragment {
                 dictionaryViewModel.setFavoriteEnglish(word, word.getFavorite() == 1 ? 0 : 1, () -> {
                     if (binding != null) renderWodBookmark(word);
                 }));
-        binding.btnWodOpen.setOnClickListener(v -> openWordDetails(word));
         binding.cardWordOfDay.setOnClickListener(v -> openWordDetails(word));
     }
 
+    /** The main meaning stands out; the others follow as running text. */
     private void renderWodMeanings(TranslationParser.Parsed parsed) {
-        int hidden = MeaningList.render(binding.listWodMeanings, parsed, WOD_MAX_MEANINGS, true);
-        binding.textWodMore.setText(hidden > 0
-                ? getResources().getQuantityString(R.plurals.wod_more_meanings, hidden, LocaleUtil.number(requireContext(), hidden))
-                : "");
+        String all = parsed.joined(MEANING_SEPARATOR);
+        String main = parsed.meanings.isEmpty() ? all : parsed.meanings.get(0);
+        String others = all.length() > main.length() ? all.substring(main.length() + MEANING_SEPARATOR.length()) : "";
+        binding.textWodMeaning.setText(main);
+        binding.textWodOthers.setText(others);
+        binding.textWodOthers.setVisibility(others.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void renderWodBookmark(PhraseEnglish word) {
@@ -298,15 +299,65 @@ public class HomeFragment extends Fragment {
         binding.btnWodBookmark.setIconResource(saved ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
         binding.btnWodBookmark.setIconTint(saved
                 ? ContextCompat.getColorStateList(requireContext(), R.color.bookmark_gold)
-                : ColorStateList.valueOf(color(R.attr.appTextTertiary)));
+                : ColorStateList.valueOf(color(R.attr.appTextSecondary)));
     }
 
     // ── Explore & recent ──────────────────────────────────────────────────────
 
     private void setupExplore() {
-        exploreAdapter = new ExploreWordAdapter(this::openWordDetails);
+        exploreAdapter = new ExploreWordAdapter(new ExploreWordAdapter.OnWordClickListener() {
+            @Override
+            public void onWordClick(PhraseEnglish word) {
+                openWordDetails(word);
+            }
+
+            @Override
+            public void onListenClick(PhraseEnglish word) {
+                TTSManager.getInstance(requireContext()).speak(word.getFromLanguage(), requireContext());
+            }
+        });
         binding.recyclerExplore.setAdapter(exploreAdapter);
+        PagerSnapHelper pager = new PagerSnapHelper();
+        pager.attachToRecyclerView(binding.recyclerExplore);
+        binding.recyclerExplore.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recycler, int dx, int dy) {
+                View page = pager.findSnapView(recycler.getLayoutManager());
+                if (page != null && binding != null) selectExploreDot(recycler.getChildAdapterPosition(page));
+            }
+        });
         binding.btnShuffle.setOnClickListener(v -> homeViewModel.shuffleExplore());
+    }
+
+    private void renderExplore(@Nullable List<PhraseEnglish> words) {
+        exploreAdapter.submitList(words);
+        binding.recyclerExplore.scrollToPosition(0);
+
+        int gap = dp(3);
+        binding.dotsExplore.removeAllViews();
+        for (int i = 0; i < exploreAdapter.getItemCount(); i++) {
+            View dot = new View(requireContext());
+            dot.setBackgroundResource(R.drawable.bg_pill);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(8), dp(8));
+            params.setMargins(gap, 0, gap, 0);
+            binding.dotsExplore.addView(dot, params);
+        }
+        selectExploreDot(0);
+    }
+
+    /** The current page's dot is longer and in the accent colour. */
+    private void selectExploreDot(int position) {
+        for (int i = 0; i < binding.dotsExplore.getChildCount(); i++) {
+            View dot = binding.dotsExplore.getChildAt(i);
+            boolean selected = i == position;
+            dot.setBackgroundTintList(ColorStateList.valueOf(
+                    color(selected ? androidx.appcompat.R.attr.colorPrimary : R.attr.appCardBorderColor)));
+            int width = dp(selected ? 22 : 8);
+            if (dot.getLayoutParams().width != width) {
+                dot.getLayoutParams().width = width;
+                dot.requestLayout();
+            }
+        }
     }
 
     private void renderRecentSearches(@Nullable List<SearchHistoryItem> items) {
@@ -317,13 +368,12 @@ public class HomeFragment extends Fragment {
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (SearchHistoryItem item : items) {
-            ItemRecentSearchBinding row = ItemRecentSearchBinding.inflate(inflater, binding.listRecent, false);
             boolean english = LANG_EN.equals(item.getLang());
-            row.textQuery.setText(item.getQuery());
-            row.textQuery.setTextDirection(english ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
-            row.textLang.setText(english ? R.string.lang_badge_en : R.string.lang_badge_fa);
-            row.getRoot().setOnClickListener(v -> openDictionary(item.getLang(), item.getQuery(), false));
-            binding.listRecent.addView(row.getRoot());
+            Chip chip = ItemRecentChipBinding.inflate(inflater, binding.listRecent, false).getRoot();
+            chip.setText(item.getQuery());
+            chip.setTextDirection(english ? View.TEXT_DIRECTION_LTR : View.TEXT_DIRECTION_RTL);
+            chip.setOnClickListener(v -> openDictionary(item.getLang(), item.getQuery(), false));
+            binding.listRecent.addView(chip);
         }
     }
 
@@ -336,7 +386,7 @@ public class HomeFragment extends Fragment {
         homeViewModel.getStats().observe(getViewLifecycleOwner(), this::renderStats);
         homeViewModel.getStudyDays().observe(getViewLifecycleOwner(), this::renderWeek);
         homeViewModel.getRecentSearches().observe(getViewLifecycleOwner(), this::renderRecentSearches);
-        homeViewModel.getExploreWords().observe(getViewLifecycleOwner(), exploreAdapter::submitList);
+        homeViewModel.getExploreWords().observe(getViewLifecycleOwner(), this::renderExplore);
     }
 
     // ── Navigation ────────────────────────────────────────────────────────────
@@ -369,6 +419,10 @@ public class HomeFragment extends Fragment {
                 }));
         sheet.setOnReverseLookupListener((query, fromEnglish) -> openDictionary(LANG_FA, query, false));
         sheet.show(getChildFragmentManager(), "WORD_DETAIL");
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private int color(@AttrRes int attr) {

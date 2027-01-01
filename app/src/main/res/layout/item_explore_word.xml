@@ -1,50 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView style="@style/AppCard" xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One page of the "Explore words" pager: fills the width, so a swipe shows exactly one word -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
-    android:layout_width="168dp"
-    android:layout_height="128dp"
-    android:layout_marginHorizontal="4dp"
+    style="@style/AppCard.Large"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/screen_gutter"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    app:cardBackgroundColor="?attr/colorPrimaryContainer"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="18dp">
 
-        <View
-            android:id="@+id/accent"
-            android:layout_width="24dp"
-            android:layout_height="4dp"
-            android:background="@drawable/bg_pill"
-            android:backgroundTint="?attr/colorPrimary" />
-
-        <TextView
-            android:id="@+id/text_word"
+        <!-- English reads from the left and Persian from the right in both app languages -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="?attr/appTextPrimary"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            tools:text="glimmer" />
+            android:gravity="center_vertical"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/text_word"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/appTextPrimary"
+                android:textDirection="ltr"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                tools:text="glimmer" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_listen"
+                style="@style/AppIconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="-8dp"
+                android:contentDescription="@string/action_listen"
+                app:icon="@drawable/ic_volume_up"
+                app:iconSize="24dp"
+                app:iconTint="?attr/colorOnPrimaryContainer" />
+        </LinearLayout>
+
+        <!-- Always two lines, so every page is the same height -->
         <TextView
             android:id="@+id/text_meaning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="end"
-            android:lineSpacingMultiplier="1.15"
-            android:maxLines="2"
-            android:textColor="?attr/appTextSecondary"
+            android:fallbackLineSpacing="false"
+            android:gravity="right"
+            android:lineSpacingMultiplier="1.3"
+            android:lines="2"
+            android:textColor="?attr/colorOnPrimaryContainer"
             android:textDirection="rtl"
-            android:textSize="14sp"
+            android:textSize="18sp"
             tools:text="سوسو زدن، کورسو" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

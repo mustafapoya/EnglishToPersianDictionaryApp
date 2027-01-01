@@ -5,8 +5,12 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextPaint;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +20,7 @@ import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -60,7 +65,7 @@ public class FlashcardFragment extends Fragment {
     private static final long SWIPE_MS = 220;
     private static final float EXIT_FACTOR = 1.4f;
     private static final float ROTATION_PER_PX = 0.05f;
-    private static final float ENTER_SCALE = 0.92f;
+    private static final float ENTER_SCALE = 0.96f;
     private static final float MIN_DRAG_ALPHA = 0.4f;
     private static final float SWIPE_THRESHOLD = 0.28f;
     /** Short sessions (e.g. three due cards) never end with a full-screen ad. */
@@ -69,6 +74,14 @@ public class FlashcardFragment extends Fragment {
     private static final long SESSION_AD_NEW_USER_GRACE_MS = 24 * 60 * 60 * 1000L;
     private static final float MAX_TINT_ALPHA = 0.28f;
     private static final int BACK_MAX_MEANINGS = 6;
+    private static final float CARD_ELEVATION_DP = 4f;
+    private static final int[] FRONT_WORD_SIZES_SP = {40, 36, 32, 28, 24, 20};
+    private static final int FRONT_MEANING_SIZE_SP = 28;
+    /** Screen and card padding on both sides of the front word. */
+    private static final int FRONT_WORD_MARGINS_DP = 2 * (16 + 20);
+    // The waiting cards, each a step smaller and lower than the one in front of it
+    private static final float STACK_SCALE_STEP = 0.07f;
+    private static final float STACK_OFFSET_STEP_DP = 11f;
 
     private FragmentFlashcardBinding binding;
     private FlashcardViewModel viewModel;
@@ -78,6 +91,7 @@ public class FlashcardFragment extends Fragment {
     private boolean showingBack = false;
     private boolean reverse = false;
     private int boundPosition = -1;
+    private int nextIntervalDays = 0;
 
     @Nullable
     @Override
@@ -124,9 +138,9 @@ public class FlashcardFragment extends Fragment {
         binding.chipsDeck.setOnCheckedStateChangeListener((group, ids) -> {
             if (ids.isEmpty()) return;
             int id = ids.get(0);
-            if (id == R.id.chip_deck_due) viewModel.selectDeck(Deck.DUE);
-            else if (id == R.id.chip_deck_saved) viewModel.selectDeck(Deck.SAVED);
-            else if (id == R.id.chip_deck_random) viewModel.selectDeck(Deck.RANDOM);
+            Deck picked = id == R.id.chip_deck_due ? Deck.DUE : id == R.id.chip_deck_saved ? Deck.SAVED : Deck.RANDOM;
+            // Also called when the screen is rebuilt: that must not restart the session or clear its results
+            if (picked != viewModel.getDeck().getValue()) viewModel.selectDeck(picked);
         });
         binding.btnShowAnswer.setOnClickListener(v -> flipCard());
         binding.btnAgain.setOnClickListener(v -> answer(false));
@@ -144,18 +158,29 @@ public class FlashcardFragment extends Fragment {
             if (!isAnimating) swipeAdAway(binding.cardContainer.getWidth() * EXIT_FACTOR * endDirection());
         });
         binding.btnReverse.setOnClickListener(v -> toggleReverse());
+        shrinkIcon(binding.textTallyKnown);
+        shrinkIcon(binding.textTallyAgain);
+    }
+
+    /** The icons are 24dp by default, which overwhelms the small tally pills. */
+    private void shrinkIcon(TextView pill) {
+        Drawable icon = pill.getCompoundDrawablesRelative()[0];
+        if (icon == null) return;
+        int size = Math.round(16 * getResources().getDisplayMetrics().density);
+        icon.setBounds(0, 0, size, size);
+        pill.setCompoundDrawablesRelative(icon, null, null, null);
     }
 
     private void setupResult() {
-        bindStatLabel(binding.result.statKnown, R.drawable.ic_check, R.string.flashcard_stat_known);
-        bindStatLabel(binding.result.statMissed, R.drawable.ic_refresh, R.string.flashcard_stat_missed);
-        bindStatLabel(binding.result.statLearned, R.drawable.ic_trophy, R.string.flashcard_stat_learned);
+        bindStatLabel(binding.result.statKnown, R.drawable.ic_check, R.color.success, R.string.flashcard_stat_known);
+        bindStatLabel(binding.result.statMissed, R.drawable.ic_refresh, R.color.error, R.string.flashcard_stat_missed);
+        bindStatLabel(binding.result.statLearned, R.drawable.ic_trophy, R.color.bookmark_gold, R.string.flashcard_stat_learned);
         binding.result.btnReviewMissed.setOnClickListener(v -> viewModel.reviewMissed());
-        binding.result.btnNewSession.setOnClickListener(v -> viewModel.restart());
     }
 
-    private void bindStatLabel(ViewStatBinding stat, @DrawableRes int icon, @StringRes int label) {
+    private void bindStatLabel(ViewStatBinding stat, @DrawableRes int icon, @ColorRes int tint, @StringRes int label) {
         stat.icon.setImageResource(icon);
+        stat.icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), tint)));
         stat.textLabel.setText(label);
     }
 
@@ -233,6 +258,18 @@ public class FlashcardFragment extends Fragment {
         setChipCount(binding.chipDeckDue, R.string.deck_due, stats.due);
         setChipCount(binding.chipDeckSaved, R.string.deck_saved, stats.saved);
         binding.result.statLearned.textValue.setText(LocaleUtil.number(requireContext(), stats.learned));
+        renderNextSession();
+    }
+
+    /** With nothing left to review, another round of Due would be empty: offer random words instead. */
+    private void renderNextSession() {
+        StudyRepository.Stats stats = viewModel.getStats().getValue();
+        boolean dueDone = viewModel.getDeck().getValue() == Deck.DUE && stats != null && stats.due == 0;
+        binding.result.btnNewSession.setText(dueDone ? R.string.deck_study_random : R.string.flashcard_new_session);
+        binding.result.btnNewSession.setOnClickListener(v -> {
+            if (dueDone) viewModel.selectDeck(Deck.RANDOM);
+            else viewModel.restart();
+        });
     }
 
     private void setChipCount(Chip chip, @StringRes int label, int count) {
@@ -272,8 +309,7 @@ public class FlashcardFragment extends Fragment {
         binding.progressSession.setProgressCompat(state.position, true);
         binding.textProgress.setText(getString(R.string.flashcard_progress, state.position + 1, state.total));
         binding.textLevel.setText(levelText(state));
-        binding.textHint.setText(getResources().getQuantityString(
-                R.plurals.flashcard_hint_next, state.nextIntervalDays, state.nextIntervalDays));
+        nextIntervalDays = state.nextIntervalDays;
         renderTally(binding.textTallyKnown, state.knownAnswers);
         renderTally(binding.textTallyAgain, state.againAnswers);
 
@@ -322,7 +358,7 @@ public class FlashcardFragment extends Fragment {
                 ? (english ? R.string.flashcard_lang_persian_meaning : R.string.flashcard_lang_english_meaning)
                 : (english ? R.string.flashcard_lang_english : R.string.flashcard_lang_persian));
         binding.textFrontWord.setText(meaningFirst ? card.getShortMeaning() : card.getWord());
-        binding.textFrontWord.setTextSize(meaningFirst ? 24 : 38);
+        binding.textFrontWord.setTextSize(meaningFirst ? FRONT_MEANING_SIZE_SP : frontWordSize(card.getWord()));
         binding.btnListen.setVisibility(english && !meaningFirst ? View.VISIBLE : View.INVISIBLE);
 
         binding.textBackWord.setText(card.getWord());
@@ -332,6 +368,20 @@ public class FlashcardFragment extends Fragment {
         binding.textBackMore.setVisibility(hidden > 0 ? View.VISIBLE : View.GONE);
         binding.textBackMore.setText(getResources().getQuantityString(R.plurals.wod_more_meanings, hidden,
                 LocaleUtil.number(requireContext(), hidden)));
+    }
+
+    /** The largest size at which the longest part of the word still fits on one line, so it never breaks mid-word. */
+    private int frontWordSize(String word) {
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        float available = metrics.widthPixels - FRONT_WORD_MARGINS_DP * metrics.density;
+        TextPaint paint = new TextPaint(binding.textFrontWord.getPaint());
+        for (int size : FRONT_WORD_SIZES_SP) {
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics));
+            float widest = 0;
+            for (String part : word.split("\\s+")) widest = Math.max(widest, paint.measureText(part));
+            if (widest <= available) return size;
+        }
+        return FRONT_WORD_SIZES_SP[FRONT_WORD_SIZES_SP.length - 1];
     }
 
     private void renderEmpty(Deck deck) {
@@ -355,11 +405,13 @@ public class FlashcardFragment extends Fragment {
         binding.result.statMissed.textValue.setText(LocaleUtil.number(requireContext(), state.missed));
         binding.result.btnReviewMissed.setVisibility(state.missed > 0 ? View.VISIBLE : View.GONE);
         binding.result.btnReviewMissed.setText(getString(R.string.flashcard_review_missed, state.missed));
+        renderNextSession();
         binding.result.getRoot().scrollTo(0, 0);
     }
 
     private void showFace(boolean back) {
         showingBack = back;
+        setCardShadow(true);
         for (View face : new View[]{binding.cardFront, binding.cardBack}) {
             face.setRotationY(0f);
             face.setTranslationX(0f);
@@ -372,7 +424,16 @@ public class FlashcardFragment extends Fragment {
         binding.tintBack.setAlpha(0f);
         binding.btnShowAnswer.setVisibility(back ? View.GONE : View.VISIBLE);
         binding.layoutRate.setVisibility(back ? View.VISIBLE : View.GONE);
-        binding.textHint.setVisibility(back ? View.VISIBLE : View.INVISIBLE);
+        binding.textHint.setVisibility(View.VISIBLE);
+        binding.textHint.setText(back
+                ? getResources().getQuantityString(R.plurals.flashcard_hint_next, nextIntervalDays, nextIntervalDays)
+                : getString(R.string.flashcard_hint_swipe));
+    }
+
+    private void setCardShadow(boolean visible) {
+        float elevation = visible ? CARD_ELEVATION_DP * getResources().getDisplayMetrics().density : 0f;
+        binding.cardFront.setCardElevation(elevation);
+        binding.cardBack.setCardElevation(elevation);
     }
 
     /** The card being dragged: the ad while one is showing, otherwise the visible face. */
@@ -440,6 +501,7 @@ public class FlashcardFragment extends Fragment {
 
     private void swipeAdAway(float exitX) {
         isAnimating = true;
+        animateStack(1f);
         binding.adCard.getRoot().animate()
                 .translationX(exitX)
                 .rotation(exitX * ROTATION_PER_PX)
@@ -471,6 +533,8 @@ public class FlashcardFragment extends Fragment {
         float direction = showingBack ? -1f : 1f;
         inView.setRotationY(FLIP_ANGLE * direction);
         inView.setVisibility(View.VISIBLE);
+        // A turning card would throw its shadow across the whole screen
+        setCardShadow(false);
 
         ObjectAnimator flipOut = ObjectAnimator.ofFloat(outView, View.ROTATION_Y, 0f, -FLIP_ANGLE * direction).setDuration(FLIP_MS);
         ObjectAnimator flipIn = ObjectAnimator.ofFloat(inView, View.ROTATION_Y, FLIP_ANGLE * direction, 0f).setDuration(FLIP_MS);
@@ -496,6 +560,7 @@ public class FlashcardFragment extends Fragment {
         // "Know it" sits at the end side (right in English, left in Persian): known cards leave that way
         float exitX = binding.cardContainer.getWidth() * EXIT_FACTOR * (known ? 1f : -1f) * endDirection();
         showSwipeLabel(exitX);
+        animateStack(1f);
         currentFace().animate()
                 .translationX(exitX)
                 .rotation(exitX * ROTATION_PER_PX)
@@ -524,6 +589,7 @@ public class FlashcardFragment extends Fragment {
     }
 
     private void animateIn(View card) {
+        animateStack(0f);
         card.setAlpha(0f);
         card.setScaleX(ENTER_SCALE);
         card.setScaleY(ENTER_SCALE);
@@ -538,6 +604,7 @@ public class FlashcardFragment extends Fragment {
 
     private void snapBack() {
         hideSwipeLabel();
+        animateStack(0f);
         currentFace().animate().translationX(0f).rotation(0f).alpha(1f)
                 .setDuration(SWIPE_MS).setInterpolator(new OvershootInterpolator()).start();
     }
@@ -547,7 +614,31 @@ public class FlashcardFragment extends Fragment {
         card.setTranslationX(dx);
         card.setRotation(dx * ROTATION_PER_PX);
         card.setAlpha(Math.max(MIN_DRAG_ALPHA, 1f - Math.abs(dx) / binding.cardContainer.getWidth()));
+        float progress = Math.min(1f, Math.abs(dx) / Math.max(1f, swipeThreshold()));
+        placeInStack(binding.cardGhostNear, 1, progress);
+        placeInStack(binding.cardGhostFar, 2, progress);
         if (!isShowingAd()) showSwipeLabel(dx);
+    }
+
+    /** Moves a waiting card from its resting {@code depth} (0) to one step closer to the front (1). */
+    private void placeInStack(View ghost, int depth, float progress) {
+        ghost.animate().cancel();
+        ghost.setScaleX(1f - STACK_SCALE_STEP * (depth - progress));
+        ghost.setTranslationY(stackOffset(depth - progress));
+    }
+
+    private void animateStack(float progress) {
+        animateInStack(binding.cardGhostNear, 1 - progress);
+        animateInStack(binding.cardGhostFar, 2 - progress);
+    }
+
+    private void animateInStack(View ghost, float depth) {
+        ghost.animate().scaleX(1f - STACK_SCALE_STEP * depth).translationY(stackOffset(depth))
+                .setDuration(SWIPE_MS).setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private float stackOffset(float depth) {
+        return STACK_OFFSET_STEP_DP * depth * getResources().getDisplayMetrics().density;
     }
 
     private void showSwipeLabel(float dx) {
@@ -555,7 +646,7 @@ public class FlashcardFragment extends Fragment {
         int content = ContextCompat.getColor(requireContext(), known ? R.color.success : R.color.error);
         int container = ContextCompat.getColor(requireContext(), known ? R.color.success_container : R.color.error_container);
         binding.textSwipeLabel.setText(known ? R.string.flashcard_know : R.string.flashcard_again);
-        binding.textSwipeLabel.setTextColor(content);
+        binding.textSwipeLabel.setTextColor(ContextCompat.getColor(requireContext(), known ? R.color.success_dark : R.color.error_dark));
         binding.textSwipeLabel.setBackgroundTintList(ColorStateList.valueOf(container));
         float progress = Math.min(1f, Math.abs(dx) / Math.max(1f, swipeThreshold()));
         binding.textSwipeLabel.setAlpha(progress);

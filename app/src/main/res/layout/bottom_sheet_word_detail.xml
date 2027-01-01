@@ -33,6 +33,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 tools:text="Perseverance"
+                android:textAlignment="viewStart"
                 android:textColor="?attr/appTextPrimary"
                 android:textSize="26sp"
                 android:textStyle="bold"

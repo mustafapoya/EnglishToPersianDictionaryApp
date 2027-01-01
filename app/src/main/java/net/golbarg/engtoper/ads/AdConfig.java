@@ -10,9 +10,9 @@ public final class AdConfig {
 
     // ── Master switches ─────────────────────────────────────────────────────
     // false = no ads anywhere: no SDK start, no consent form, no ad requests
-    public static final boolean ADS_ENABLED = false;
+    public static final boolean ADS_ENABLED = true;
     // true = Google's demo ad units (while developing), false = the real units below
-    public static final boolean USE_TEST_ADS = true;
+    public static final boolean USE_TEST_ADS = false;
 
     // ── Rules ───────────────────────────────────────────────────────────────
     // A learning app used by all ages: keep ad content family-friendly

@@ -13,11 +13,13 @@ import net.golbarg.engtoper.util.TranslationParser;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Horizontal "Explore words" carousel on the home screen. */
+/** The "Explore words" pager on the home screen: one word per page. */
 public class ExploreWordAdapter extends RecyclerView.Adapter<ExploreWordAdapter.ViewHolder> {
 
     public interface OnWordClickListener {
         void onWordClick(PhraseEnglish word);
+
+        void onListenClick(PhraseEnglish word);
     }
 
     private final List<PhraseEnglish> items = new ArrayList<>();
@@ -46,6 +48,7 @@ public class ExploreWordAdapter extends RecyclerView.Adapter<ExploreWordAdapter.
         holder.binding.textWord.setText(word.getFromLanguage());
         holder.binding.textMeaning.setText(parsed.joined("، "));
         holder.binding.card.setOnClickListener(v -> listener.onWordClick(word));
+        holder.binding.btnListen.setOnClickListener(v -> listener.onListenClick(word));
     }
 
     @Override

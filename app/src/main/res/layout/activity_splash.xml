@@ -10,95 +10,94 @@
     android:clipChildren="false"
     tools:context=".SplashScreenActivity">
 
-    <!-- Decorative background: soft glow + concentric rings around the mark -->
+    <!-- Fades in over the flat colour that the system splash screen shows -->
     <View
-        android:id="@+id/splash_glow"
-        android:layout_width="360dp"
-        android:layout_height="360dp"
+        android:id="@+id/splash_gradient"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:alpha="0"
-        android:background="@drawable/splash_glow"
-        app:layout_constraintBottom_toBottomOf="@id/splash_mark"
-        app:layout_constraintEnd_toEndOf="@id/splash_mark"
-        app:layout_constraintStart_toStartOf="@id/splash_mark"
-        app:layout_constraintTop_toTopOf="@id/splash_mark" />
+        android:background="@drawable/bg_splash" />
 
-    <View
-        android:id="@+id/splash_ring_outer"
-        android:layout_width="280dp"
-        android:layout_height="280dp"
-        android:alpha="0"
-        android:background="@drawable/splash_ring"
-        app:layout_constraintBottom_toBottomOf="@id/splash_mark"
-        app:layout_constraintEnd_toEndOf="@id/splash_mark"
-        app:layout_constraintStart_toStartOf="@id/splash_mark"
-        app:layout_constraintTop_toTopOf="@id/splash_mark" />
-
-    <View
-        android:id="@+id/splash_ring_inner"
-        android:layout_width="190dp"
-        android:layout_height="190dp"
-        android:alpha="0"
-        android:background="@drawable/splash_ring"
-        app:layout_constraintBottom_toBottomOf="@id/splash_mark"
-        app:layout_constraintEnd_toEndOf="@id/splash_mark"
-        app:layout_constraintStart_toStartOf="@id/splash_mark"
-        app:layout_constraintTop_toTopOf="@id/splash_mark" />
-
-    <!-- Brand mark (intentionally not the launcher icon) -->
-    <FrameLayout
-        android:id="@+id/splash_mark"
-        android:layout_width="112dp"
-        android:layout_height="112dp"
-        android:alpha="0"
-        android:background="@drawable/splash_mark_bg"
-        android:scaleX="0.6"
-        android:scaleY="0.6"
-        app:layout_constraintBottom_toTopOf="@id/txt_app_name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed">
-
-        <ImageView
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_translate"
-            app:tint="@color/white" />
-    </FrameLayout>
-
-    <TextView
-        android:id="@+id/txt_app_name"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:alpha="0"
-        android:text="@string/app_name"
-        android:textColor="@color/white"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/txt_tagline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/splash_mark" />
-
-    <TextView
-        android:id="@+id/txt_tagline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:alpha="0"
-        android:letterSpacing="0.08"
-        android:text="@string/splash_tagline"
-        android:textAllCaps="true"
-        android:textColor="@color/splash_text_secondary"
-        android:textSize="12sp"
-        android:textStyle="bold"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/txt_app_name" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.44">
+
+        <!-- The two languages side by side (intentionally not the launcher icon) -->
+        <FrameLayout
+            android:layout_width="184dp"
+            android:layout_height="124dp"
+            android:clipChildren="false"
+            android:layoutDirection="ltr">
+
+            <TextView
+                android:id="@+id/tile_persian"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="top|right"
+                android:alpha="0"
+                android:background="@drawable/splash_tile"
+                android:backgroundTint="@color/on_primary_container"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:paddingTop="14dp"
+                android:rotation="8"
+                android:text="@string/splash_letter_fa"
+                android:textColor="@color/white"
+                android:textSize="56dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+
+            <TextView
+                android:id="@+id/tile_english"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="bottom|left"
+                android:alpha="0"
+                android:background="@drawable/splash_tile"
+                android:backgroundTint="@color/white"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:rotation="-8"
+                android:text="@string/splash_letter_en"
+                android:textColor="@color/primary"
+                android:textSize="56dp"
+                android:textStyle="bold"
+                tools:ignore="SpUsage" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/txt_app_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"
+            android:alpha="0"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txt_tagline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:alpha="0"
+            android:gravity="center"
+            android:text="@string/splash_tagline"
+            android:textColor="@color/splash_text_secondary"
+            android:textSize="16sp" />
+    </LinearLayout>
 
     <!-- Bottom loading status -->
     <LinearLayout
@@ -108,7 +107,7 @@
         android:alpha="0"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="72dp"
+        android:paddingHorizontal="32dp"
         android:paddingBottom="32dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -116,7 +115,7 @@
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress_loading"
-            android:layout_width="match_parent"
+            android:layout_width="120dp"
             android:layout_height="wrap_content"
             android:indeterminate="true"
             app:indicatorColor="@color/white"
@@ -131,15 +130,15 @@
             android:layout_marginTop="12dp"
             android:text="@string/splash_loading"
             android:textColor="@color/splash_text_secondary"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/splash_credit"
-            android:textColor="@color/splash_text_tertiary"
-            android:textSize="11sp" />
+            android:textColor="@color/splash_text_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -96,7 +96,6 @@
     <string name="greeting_afternoon">عصر بخیر</string>
     <string name="greeting_evening">شب بخیر</string>
     <string name="action_bookmark">نشان کردن</string>
-    <string name="action_read_more">بیشتر بخوانید</string>
 
     <!-- Flashcards -->
     <string name="title_flashcards">فلش‌کارت</string>
@@ -118,7 +117,8 @@
     <string name="flashcard_lang_persian">فارسی</string>
     <string name="flashcard_lang_english_meaning">معنی انگلیسی</string>
     <string name="flashcard_lang_persian_meaning">معنی فارسی</string>
-    <string name="flashcard_tap_to_flip">برای برگرداندن بزنید · برای پاسخ بکشید</string>
+    <string name="flashcard_tap_to_flip">برای برگرداندن بزنید</string>
+    <string name="flashcard_hint_swipe">اگر بلدید به چپ بکشید، اگر نه به راست</string>
     <string name="flashcard_show_answer">نمایش پاسخ</string>
     <string name="flashcard_open_word">باز کردن واژه</string>
     <string name="flashcard_again">دوباره</string>
@@ -164,7 +164,6 @@
     <string name="summary_separator">" · "</string>
 
     <!-- Home (v2) -->
-    <string name="home_prompt">دنبال معنی کدام واژه هستید؟</string>
     <string name="home_daily_goal">هدف روزانه</string>
     <string name="home_explore">کشف واژه‌ها</string>
     <string name="home_shuffle">جابه‌جا کن</string>
@@ -297,7 +296,6 @@
     <string name="language_system">پیش‌فرض سیستم</string>
 
     <!-- Word of the day card -->
-    <string name="wod_summary">%1$s · %2$s</string>
     <plurals name="wod_more_meanings">
         <item quantity="one">+%1$s معنی دیگر</item>
         <item quantity="other">+%1$s معنی دیگر</item>

@@ -62,6 +62,8 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Splash -->
+    <string name="splash_letter_en" translatable="false">A</string>
+    <string name="splash_letter_fa" translatable="false">آ</string>
     <string name="splash_tagline">Fast • Offline • Two-way</string>
     <string name="splash_loading">Preparing offline dictionary…</string>
     <string name="splash_credit">by Golbarg</string>
@@ -95,7 +97,6 @@
     <string name="greeting_afternoon">Good afternoon</string>
     <string name="greeting_evening">Good evening</string>
     <string name="action_bookmark">Bookmark</string>
-    <string name="action_read_more">Read more</string>
 
     <!-- Flashcards -->
     <string name="title_flashcards">Flashcards</string>
@@ -117,7 +118,8 @@
     <string name="flashcard_lang_persian">فارسی</string>
     <string name="flashcard_lang_english_meaning">English meaning</string>
     <string name="flashcard_lang_persian_meaning">Persian meaning</string>
-    <string name="flashcard_tap_to_flip">Tap to flip · swipe to answer</string>
+    <string name="flashcard_tap_to_flip">Tap to flip</string>
+    <string name="flashcard_hint_swipe">Swipe right if you know it, left if not</string>
     <string name="flashcard_show_answer">Show answer</string>
     <string name="flashcard_open_word">Open word</string>
     <string name="flashcard_again">Again</string>
@@ -163,7 +165,6 @@
     <string name="summary_separator">" · "</string>
 
     <!-- Home (v2) -->
-    <string name="home_prompt">What word are you curious about?</string>
     <string name="home_daily_goal">Daily goal</string>
     <string name="home_explore">Explore words</string>
     <string name="home_shuffle">Shuffle</string>
@@ -301,7 +302,6 @@
     <string name="language_persian" translatable="false">فارسی</string>
 
     <!-- Word of the day card -->
-    <string name="wod_summary">%1$s · %2$s</string>
     <plurals name="wod_more_meanings">
         <item quantity="one">+%1$s more meaning</item>
         <item quantity="other">+%1$s more meanings</item>

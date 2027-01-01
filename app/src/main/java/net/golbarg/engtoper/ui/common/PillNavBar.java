@@ -138,8 +138,8 @@ public class PillNavBar extends LinearLayout {
         if (animate) {
             TransitionManager.beginDelayedTransition(this, new AutoTransition().setDuration(ANIMATION_MS));
         }
-        int activeBackground = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer);
-        int activeContent = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimaryContainer);
+        int activeBackground = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary);
+        int activeContent = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary);
         int inactiveContent = MaterialColors.getColor(this, R.attr.appTextSecondary);
 
         for (int i = 0; i < getChildCount(); i++) {
